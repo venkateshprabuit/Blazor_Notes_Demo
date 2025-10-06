@@ -1,0 +1,51 @@
+﻿<h3>Note</h3>
+@page "/note/{id:int?}"
+@using CSC.Notes.Domain.Enums
+@rendermode InteractiveServer
+
+<PageTitle>Notes</PageTitle>
+
+@if (Id.HasValue)
+{
+    <h1>Update Note</h1>
+}
+else
+{
+    <h1>Add a Note</h1>
+}
+
+<EditForm FormName="NotesForm" Model="@NoteDto" OnValidSubmit="SaveUser">
+
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <label for="Notes" class="form-label">Notes</label>
+        <div class="col-md-4">
+            <InputTextArea class="form-control" @bind-Value="NoteDto.NotesText" />
+        </div>
+        <ValidationMessage For="@(() => NoteDto.NotesText)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="Severity" class="form-label">Severity</label>
+        <div class="col-md-4">            
+            <select name="ddlSeverity" class="select form-select" @onchange="HandleSelectionChange">
+                <option value="0">--- Select ---</option>
+                @foreach (var item in Enum.GetValues<Severity>())
+                {
+                    var isSelected = NoteDto.Severity == item;
+                    <option value="@item" selected="@isSelected">@item.ToString()</option>
+                }
+            </select>
+        </div>
+        <ValidationMessage For="@(() => NoteDto.Severity)" />
+    </div>
+
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button class="btn btn-light" @onclick="Cancel">Cancel</button>
+    </div>
+    
+</EditForm>
+
+

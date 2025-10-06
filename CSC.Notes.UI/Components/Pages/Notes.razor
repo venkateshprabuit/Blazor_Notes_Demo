@@ -1,0 +1,79 @@
+﻿@page "/notes"
+
+@rendermode InteractiveServer
+
+<PageTitle>Notes</PageTitle>
+
+<p>This component demonstrates showing notes data.</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th colspan="4">
+                <button class="btn btn-primary" @onclick="(() => NavigateToAddNote(null))">Add Note</button>
+            </th>
+        </tr>
+        <tr>
+            <th>
+                <select name="ddlPageSize" class="select form-select" @onchange="(async (args) => await HandleSelectionChangeAsync(args))">
+                    @foreach (var size in PageSizes)
+                    {
+                        var isSelected = SelectedPageSize == size;
+                        <option value="@size" selected="@isSelected">@size.ToString()</option>
+                    }
+                </select>
+            </th>
+            <th colspan="3">
+                <!-- Previous Page Button -->
+                <button @onclick="(async () => await PreviousPageAsync())" disabled="@IsPreviousDisabled">Previous</button>
+
+                <!-- Page Number Buttons -->
+                @foreach (var pageNumber in Enumerable.Range(1, TotalPages))
+                {
+                    <button @onclick="async () => await GoToPageAsync(pageNumber)" class="@(CurrentPageIndex == pageNumber ? "active" : "")">
+                        @pageNumber
+                    </button>
+                }
+
+                <!-- Next Page Button -->
+                <button @onclick="async () => await NextPageAsync()" disabled="@IsNextDisabled">Next</button>
+            </th>            
+        </tr>
+        <tr>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Severity</th>
+            <th colspan="2">Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!(PaginatedNotesData?.Data?.Any() ?? false))
+        {
+            <tr>
+                <td colspan="4">
+                    No records found.
+                </td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var note in PaginatedNotesData?.Data ?? [])
+            {
+                var color = note.Severity == Domain.Enums.Severity.High ? "red" : note.Severity == Domain.Enums.Severity.Medium ? "orange" : "green";
+
+                <tr>
+                    <td>@note.NotesText</td>
+                    <td style="color:@color">@note.Severity</td>
+                    <td>
+                        <button class="btn btn-outline-dark" @onclick="(() => NavigateToAddNote(note.Id))">Edit</button>
+                    </td>
+                    <td>
+                        <button class="btn btn-outline-danger" @onclick="(() => DeleteConfirmed(note.Id))">Delete</button>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+
